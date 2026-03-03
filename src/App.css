@@ -1,0 +1,16 @@
+/* Quality Gear Icon එක පෙන්වීමට */
+.vjs-http-source-selector {
+  display: block !important;
+}
+
+.vjs-http-source-selector .vjs-menu-button:before {
+  content: '\f110'; /* VideoJS Gear Icon Code */
+  font-family: VideoJS;
+  font-weight: normal;
+  font-style: normal;
+}
+
+/* මෙනුව උඩට මතු වී පෙනීමට */
+.vjs-menu-button-popup .vjs-menu {
+  display: block;
+}
