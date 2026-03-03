@@ -1,18 +1,34 @@
 import React, { useEffect, useState } from 'react';
 import { db } from '../firebaseConfig';
-import { collection, getDocs, query, orderBy } from 'firebase/firestore';
+import { collection, getDocs, query } from 'firebase/firestore';
 import { Link } from 'react-router';
 import Layout from '../components/Layout';
-import { Play, Film, Loader2, Sparkles, TrendingUp, Clock } from 'lucide-react';
+import { Play, TrendingUp, Clock, Sparkles, Film } from 'lucide-react';
 
 const Home = () => {
   const [movies, setMovies] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  // Nova Logo SVG Component (Internal Use)
+  const NovaLogo = ({ size = 36, className = "" }) => (
+    <svg 
+      width={size} height={size} viewBox="0 0 100 100" fill="none" 
+      xmlns="http://www.w3.org/2000/svg" className={className}
+    >
+      <defs>
+        <linearGradient id="novaGradientComp" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#4F46E5" />
+          <stop offset="100%" stopColor="#9333EA" />
+        </linearGradient>
+      </defs>
+      <rect width="100" height="100" rx="24" fill="url(#novaGradientComp)" />
+      <path d="M30 30H45L65 55V30H75V70H60L40 45V70H30V30Z" fill="white" />
+    </svg>
+  );
+
   useEffect(() => {
     const fetchMovies = async () => {
       try {
-        // 'movies' collection එකේ දත්ත අලුත්ම ඒවා මුලින් එන සේ (Order by timestamp) ලබා ගැනීම
         const moviesQuery = query(collection(db, "movies"));
         const querySnapshot = await getDocs(moviesQuery);
         const moviesList = querySnapshot.docs.map(doc => ({
@@ -23,6 +39,7 @@ const Home = () => {
       } catch (error) {
         console.error("Firestore Fetch Error:", error);
       } finally {
+        // දත්ත ලැබුණු පසු internal loading එක අයින් කිරීම
         setLoading(false);
       }
     };
@@ -30,13 +47,16 @@ const Home = () => {
     fetchMovies();
   }, []);
 
-  // --- LOADING STATE ---
+  // --- INTERNAL LOADING STATE ---
+  // (ප්‍රධාන Splash Screen එක අයින් වූ පසු දත්ත load වන තුරු පෙන්වීමට)
   if (loading) {
     return (
       <Layout>
-        <div className="flex flex-col items-center justify-center h-[60vh] space-y-4">
-          <Loader2 className="animate-spin text-red-600" size={48} />
-          <p className="text-zinc-500 font-medium animate-pulse">Loading Movies...</p>
+        <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-4">
+          <NovaLogo size={60} className="animate-pulse" />
+          <p className="text-gray-500 text-[10px] font-black uppercase tracking-[0.4em] animate-pulse">
+            Loading Library
+          </p>
         </div>
       </Layout>
     );
@@ -44,94 +64,104 @@ const Home = () => {
 
   return (
     <Layout>
-      <div className="space-y-12 pb-20">
+      <div className="animate-in fade-in duration-1000 space-y-16 pb-20">
         
         {/* --- HERO / FEATURED SECTION --- */}
         {movies.length > 0 && (
-          <section className="relative h-[400px] md:h-[500px] rounded-3xl overflow-hidden shadow-2xl group">
+          <section className="relative h-[550px] md:h-[700px] rounded-[2.5rem] overflow-hidden shadow-2xl group mx-4 md:mx-0 border border-white/5">
             <img 
               src={movies[0].thumbnailUrl} 
               alt="featured" 
               className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/40 to-transparent flex flex-col justify-end p-8 md:p-12">
-              <div className="flex items-center gap-2 mb-4">
-                <span className="bg-red-600 text-white text-[10px] font-black px-2 py-1 rounded-md uppercase tracking-widest">Featured</span>
-                {movies[0].isPremium && <span className="bg-yellow-500 text-black text-[10px] font-black px-2 py-1 rounded-md uppercase tracking-widest flex items-center gap-1">Premium</span>}
+            {/* Overlay Gradient */}
+            <div className="absolute inset-0 bg-gradient-to-t from-[#030712] via-[#030712]/30 to-transparent flex flex-col justify-end p-8 md:p-16">
+              <div className="flex items-center gap-3 mb-6">
+                <span className="bg-indigo-600 text-white text-[11px] font-black px-4 py-2 rounded-full uppercase tracking-widest shadow-xl shadow-indigo-600/30 flex items-center gap-2">
+                  <Sparkles size={14} /> Featured
+                </span>
+                {movies[0].isPremium && (
+                    <span className="bg-amber-400 text-black text-[11px] font-black px-4 py-2 rounded-full uppercase tracking-widest shadow-lg">Premium</span>
+                )}
               </div>
-              <h1 className="text-4xl md:text-6xl font-black text-white mb-4 tracking-tighter drop-shadow-md">
+              
+              <h1 className="text-5xl md:text-8xl font-black text-white mb-8 tracking-tighter leading-[0.9] drop-shadow-2xl">
                 {movies[0].title}
               </h1>
-              <div className="flex items-center gap-4">
+
+              <div className="flex items-center gap-6">
                 <Link 
                   to={`/watch/${movies[0].id}`}
-                  className="bg-white text-black px-8 py-3 rounded-full font-bold flex items-center gap-2 hover:bg-red-600 hover:text-white transition-all shadow-xl active:scale-95"
+                  className="bg-white text-black px-12 py-4 rounded-full font-black text-lg flex items-center gap-3 hover:bg-indigo-600 hover:text-white transition-all shadow-2xl active:scale-95 transform"
                 >
-                  <Play size={20} fill="currentColor" /> Watch Now
+                  <Play size={24} fill="currentColor" /> WATCH NOW
                 </Link>
-                <span className="text-zinc-300 text-sm font-medium">{movies[0].views.toLocaleString()} viewers</span>
+                <div className="hidden sm:block">
+                    <p className="text-white font-bold text-lg">{movies[0].views?.toLocaleString() || 0}</p>
+                    <p className="text-gray-400 text-xs font-bold uppercase tracking-widest">Viewers</p>
+                </div>
               </div>
             </div>
           </section>
         )}
 
-        {/* --- TRENDING MOVIES GRID --- */}
-        <section>
-          <div className="flex items-center justify-between mb-8">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-red-600/10 rounded-lg">
-                <TrendingUp className="text-red-600" size={24} />
-              </div>
-              <h2 className="text-2xl font-black uppercase tracking-tighter dark:text-white">Recommended For You</h2>
+        {/* --- RECOMMENDED GRID --- */}
+        <section className="px-4 md:px-0">
+          <div className="flex items-center gap-4 mb-12">
+            <div className="w-14 h-14 bg-indigo-600/10 rounded-2xl flex items-center justify-center border border-indigo-600/20">
+              <TrendingUp className="text-indigo-500" size={28} />
             </div>
-            <div className="h-[1px] flex-1 bg-zinc-200 dark:bg-zinc-800 mx-6 hidden md:block"></div>
+            <div>
+              <h2 className="text-4xl font-black uppercase tracking-tighter text-white leading-none">Recommended</h2>
+              <div className="h-1 w-16 bg-gradient-to-r from-indigo-600 to-purple-600 rounded-full mt-2"></div>
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-10">
             {movies.map((movie) => (
               <Link 
                 to={`/watch/${movie.id}`} 
                 key={movie.id} 
-                className="group relative flex flex-col space-y-3"
+                className="group flex flex-col space-y-5"
               >
                 {/* Thumbnail Container */}
-                <div className="relative aspect-video rounded-2xl overflow-hidden shadow-lg ring-1 ring-zinc-200 dark:ring-zinc-800">
+                <div className="relative aspect-[16/10] rounded-[2.2rem] overflow-hidden shadow-2xl ring-1 ring-white/5 transition-all group-hover:ring-indigo-500/50">
                   <img 
                     src={movie.thumbnailUrl} 
-                    className="w-full h-full object-cover transition-all duration-500 group-hover:scale-110 group-hover:blur-[2px]" 
+                    className="w-full h-full object-cover transition-all duration-700 group-hover:scale-110" 
                     alt={movie.title}
                   />
                   
-                  {/* Overlay on Hover */}
-                  <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-center justify-center">
-                     <div className="w-12 h-12 bg-red-600 rounded-full flex items-center justify-center shadow-2xl transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
-                        <Play size={24} fill="white" className="text-white ml-1" />
+                  {/* Hover Play Icon */}
+                  <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-center justify-center backdrop-blur-[3px]">
+                     <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-2xl transform scale-50 group-hover:scale-100 transition-all duration-500">
+                        <Play size={32} fill="black" className="ml-1 text-black" />
                      </div>
                   </div>
 
-                  {/* Top Badges */}
-                  <div className="absolute top-3 left-3 flex flex-col gap-2">
+                  {/* Top Badge */}
+                  <div className="absolute top-5 left-5">
                     {movie.isPremium && (
-                      <span className="bg-yellow-500 text-black text-[9px] font-black px-2 py-1 rounded shadow-lg flex items-center gap-1">
-                         PREMIUM
+                      <span className="bg-indigo-600 text-white text-[10px] font-black px-3 py-1.5 rounded-xl shadow-2xl border border-indigo-400/30">
+                        PREMIUM
                       </span>
                     )}
                   </div>
 
-                  {/* Duration Badge */}
-                  <div className="absolute bottom-3 right-3 bg-black/70 backdrop-blur-md text-white text-[10px] font-bold px-2 py-1 rounded flex items-center gap-1.5">
-                    <Clock size={10} /> {movie.duration || "N/A"}
+                  {/* Bottom Duration Badge */}
+                  <div className="absolute bottom-5 right-5 bg-black/70 backdrop-blur-2xl text-white text-[10px] font-bold px-4 py-2 rounded-full border border-white/10 flex items-center gap-2">
+                    <Clock size={12} className="text-indigo-400" /> {movie.duration || "2h 15m"}
                   </div>
                 </div>
 
-                {/* Movie Info */}
-                <div className="px-1">
-                  <h3 className="text-sm md:text-base font-bold dark:text-zinc-100 line-clamp-1 group-hover:text-red-600 transition-colors">
+                {/* Movie Title & Info */}
+                <div className="px-3">
+                  <h3 className="text-xl font-bold text-gray-100 line-clamp-1 group-hover:text-indigo-400 transition-colors duration-300">
                     {movie.title}
                   </h3>
-                  <div className="flex items-center gap-2 mt-1.5 text-xs text-zinc-500 font-medium uppercase tracking-wider">
-                    <span>{movie.views.toLocaleString()} Views</span>
-                    <span>•</span>
+                  <div className="flex items-center gap-3 mt-2 text-[12px] text-gray-500 font-bold uppercase tracking-[0.15em]">
+                    <span>{movie.views?.toLocaleString() || 0} Views</span>
+                    <span className="w-1.5 h-1.5 bg-gray-800 rounded-full"></span>
                     <span>{movie.year || "2025"}</span>
                   </div>
                 </div>
@@ -140,14 +170,14 @@ const Home = () => {
           </div>
         </section>
 
-        {/* Empty State */}
+        {/* --- EMPTY STATE --- */}
         {!loading && movies.length === 0 && (
-          <div className="flex flex-col items-center justify-center py-20 text-center">
-             <div className="w-20 h-20 bg-zinc-100 dark:bg-zinc-900 rounded-full flex items-center justify-center mb-4">
-                <Film className="text-zinc-400" size={32} />
+          <div className="flex flex-col items-center justify-center py-40 text-center">
+             <div className="w-24 h-24 bg-gray-900 rounded-full flex items-center justify-center mb-6 border border-gray-800 animate-pulse">
+                <Film className="text-gray-600" size={40} />
              </div>
-             <h3 className="text-xl font-bold">No Movies Found</h3>
-             <p className="text-zinc-500 text-sm mt-1">Firestore එකට movies ඇතුළත් කර ඇති බව තහවුරු කරගන්න.</p>
+             <h3 className="text-2xl font-black text-white">No Movies Found</h3>
+             <p className="text-gray-500 mt-2 max-w-xs mx-auto">Firestore එකට movies ඇතුළත් කර ඇති බව තහවුරු කරගන්න.</p>
           </div>
         )}
 
