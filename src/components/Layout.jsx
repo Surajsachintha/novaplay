@@ -73,7 +73,6 @@ const Layout = ({
   ];
 
   return (
-    // මුළු පිටුවම dark mode එකේ තබා ගැනීමට dark class එක සහ bg-zinc-950 ස්ථිරවම යොදන ලදී.
     <div className="dark min-h-screen bg-zinc-950 text-zinc-100 font-sans">
       
       {/* --- TOP NAVBAR --- */}
@@ -98,7 +97,9 @@ const Layout = ({
               <path d="M30 30H45L65 55V30H75V70H60L40 45V70H30V30Z" fill="white" />
             </svg>
             <div className="hidden sm:flex flex-col leading-none">
-              <span className="text-xl font-black tracking-tighter uppercase text-white">Nova<span className="text-indigo-600">Play</span></span>
+              <span className="text-xl font-black tracking-tighter uppercase text-white">
+                Nova<span className="text-indigo-600">{user?.isPremium ? 'Pro' : 'Play'}</span>
+              </span>
               <span className="text-[9px] font-bold text-zinc-500 tracking-[0.2em] uppercase mt-0.5">Premium Stream</span>
             </div>
           </Link>
@@ -280,7 +281,7 @@ const Layout = ({
                    <Crown size={16} fill="currentColor" />
                    <span className="text-[10px] font-black uppercase tracking-wider">Nova VIP Member</span>
                 </div>
-                <p className="text-[10px] text-zinc-500 leading-tight">Ultra HD access active.</p>
+                <p className="text-[10px] text-zinc-500 leading-tight">Full HD access active.</p>
              </div>
           )}
         </aside>

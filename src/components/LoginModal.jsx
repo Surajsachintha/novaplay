@@ -32,7 +32,7 @@ const LoginModal = ({ isOpen, onClose }) => {
             onClick={async () => { await login(); onClose(); }}
             className="w-full bg-zinc-900 dark:bg-white text-white dark:text-black h-14 rounded-2xl font-black flex items-center justify-center gap-3 hover:opacity-90 transition-all active:scale-95 shadow-xl shadow-black/20"
           >
-            <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/smartlock/google.svg" className="w-5 h-5" alt="google" />
+            <img src="/google.png" className="w-5 h-5" alt="google" />
             Continue with Google
           </button>
 
